@@ -2178,7 +2178,7 @@ $("xd-add").onclick=async()=>{
 /* ================= ARXIV: 1000 TA CHEGARASIZ ================= */
 let liveRecs=[],arcRecs=[],arcDocs=[],liveLoaded=false,arcLoaded=false,archiving=false,lastArchive=0;
 const TAB_ID="t-"+Math.random().toString(36).slice(2,10);
-const ARC_AT=600,ARC_DAYS=45,CHUNK=110000;
+const ARC_AT=600,ARC_DAYS=30,CHUNK=110000;
 let mergeT=null;
 function mergeRecords(){if(mergeT)return;mergeT=setTimeout(()=>{mergeT=null;mergeNow()},60)}
 function mergeNow(){
