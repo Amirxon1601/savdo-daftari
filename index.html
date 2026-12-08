@@ -1951,7 +1951,7 @@ function renderHisobot(){
   kpis("rep-kpi",[["Savdo",mm(sums(R.sav)),R.sav.length+" ta qator"],["Naqd tushum",mm(R.u(R.tol,"naqd")),null,"naqd"],["Karta tushum",mm(R.u(R.tol,"karta")),null,"karta"],["Rasxod",mm(sums(R.chq)),null,"warn"],["Eng ko'p sotilgan",R.topP[0]?R.topP[0][0]:"—",R.topP[0]?R.topP[0][1]+" dona":""]]);
   if(document.activeElement!==$("rep-text"))$("rep-text").value=R.text;
   if(tab==="hisobot"){renderCharts();renderSellers()}
-  $("arx-info").textContent="Daftarda jami "+records.length+" ta yozuv"+(arcRecs.length?" (shundan "+records.filter(r=>r._arxiv).length+" tasi arxivda — "+ARC_DAYS+" kundan eski yozuvlar avtomatik arxivlanadi, hisob-kitobga to'liq kiradi)":"")+".";
+  $("arx-info").textContent="Daftarda jami "+records.length+" ta yozuv"+(arcRecs.length?" (shundan "+records.filter(r=>r._arxiv).length+" tasi arxivda — eski yozuvlar avtomatik arxivlanadi, hisob-kitobga to'liq kiradi)":"")+".";
   if(document.activeElement!==$("set-kurs"))$("set-kurs").value=settings.kurs??"";
   if(document.activeElement!==$("set-low"))$("set-low").value=settings.low??"";
 }
@@ -2176,48 +2176,115 @@ $("xd-add").onclick=async()=>{
 };
 
 /* ================= ARXIV: 1000 TA CHEGARASIZ ================= */
-let liveRecs=[],arcRecs=[],arcDocs=[],liveLoaded=false,arcLoaded=false,archiving=false,lastArchive=0;
+let liveRecs=[],arcRecs=[],arcDocs=[],liveLoaded=false,arcLoaded=false,archiving=false,lastArchive=0,lastHeal=0,dupIds=[],dupT=null;
+const dupSeen=new Map();
 const TAB_ID="t-"+Math.random().toString(36).slice(2,10);
-const ARC_AT=600,ARC_DAYS=30,CHUNK=110000;
+// ARC_KEEP: jonli ro'yxatda qoladigan eng yangi yozuvlar soni. Hozircha o'chiq (1e9) — botlar yangilangach 400 qilinadi;
+// shungacha faqat ARC_DAYS kundan eski yozuvlar arxivlanadi (avvalgidek).
+const ARC_AT=600,ARC_DAYS=30,ARC_KEEP=1e9,ARC_MIN_DAYS=7,ARC_FRESH_H=48,ARC_ROUND=200,CHUNK=110000;
 let mergeT=null;
 function mergeRecords(){if(mergeT)return;mergeT=setTimeout(()=>{mergeT=null;mergeNow()},60)}
 function mergeNow(){
-  const m=new Map();for(const a of arcRecs)m.set(a.id,a);for(const l of liveRecs)m.set(l.id,l);
+  // Bir id ham arxivda, ham jonli ro'yxatda bo'lsa (masalan, bot arxivdagi yozuvga tuzatish yozgan):
+  // jonli maydonlar ustun, yetishmaganlari arxivdan olinadi — yozuv hech qachon "yarim" ko'rinmaydi.
+  const m=new Map();for(const a of arcRecs)m.set(a.id,a);dupIds=[];
+  for(const l of liveRecs){const a=m.get(l.id);if(a){dupIds.push(l.id);const x={...a,...l};delete x._arxiv;m.set(l.id,x)}else m.set(l.id,l)}
+  for(const id of [...dupSeen.keys()])if(!dupIds.includes(id))dupSeen.delete(id);
+  for(const id of dupIds)if(!dupSeen.has(id))dupSeen.set(id,Date.now());
+  if(dupIds.length&&!dupT)dupT=setTimeout(()=>{dupT=null;maybeArchive()},DUP_WAIT+5000);
   allRecs=[...m.values()].sort((a,b)=>key(b).localeCompare(key(a)));applyView();render();maybeArchive();
+}
+/* Ikki joyda turgan yozuvni tuzatadi: to'liq holati jonli ro'yxatga yoziladi, arxivdagi eski nusxasi olib tashlanadi.
+   Har qadamdan keyin ham yozuv to'liq ko'rinadi; qayta bajarilsa zarari yo'q.
+   Faqat DUP_WAIT dan beri ikki joyda turganlari tuzatiladi va arxiv qulfi olinadi — boshqa oynada
+   ketayotgan arxivlashning oraliq holatiga tegilmaydi. */
+const DUP_WAIT=300000;
+function ripeDups(){return dupIds.filter(id=>Date.now()-(dupSeen.get(id)||Date.now())>=DUP_WAIT)}
+async function healDups(){
+  archiving=true;
+  try{
+    let L;try{L=await db.collection("sozlamalar").doc("arxiv-lock").acquire({holder:TAB_ID,ttlMs:240000})}catch(e){return}
+    if(!L||!L.acquired)return;
+    for(const id of ripeDups().slice(0,50)){
+      const a=arcRecs.find(x=>x.id===id),l=liveRecs.find(x=>x.id===id);if(!a||!l)continue;
+      const full={...a,...l};delete full._arxiv;delete full.id;
+      await db.collection("yozuvlar").doc(id).set(full);
+      const d=arcDocs.find(x=>x.id===a._arxiv);const mo=d&&d.oy?d.oy:String(a.sana||"0000-00").slice(0,7);
+      await writeMonth(mo,[],list=>list.filter(x=>x.id!==id));
+    }
+  }finally{archiving=false}
 }
 function maybeArchive(){
   if(!db||!liveLoaded||!arcLoaded||archiving||isIshchi())return;
   if(xodimlar.length&&!me)return;
+  if(ripeDups().length&&Date.now()-lastHeal>120000){lastHeal=Date.now();healDups().catch(()=>{});return}
   if(liveRecs.length<ARC_AT||Date.now()-lastArchive<600000)return;
   lastArchive=Date.now();archiveOld().catch(()=>{});
 }
-async function writeMonth(m,add,transform){
-  const ex=await db.collection("arxiv").where("oy","==",m).get();
-  const map=new Map();for(const d of ex.docs){const v=d.data()||{};for(const x of (Array.isArray(v.yozuvlar)?v.yozuvlar:[]))if(x&&x.id)map.set(x.id,x)}
-  for(const r of add){const c={...r};delete c._arxiv;map.set(c.id,c)}
-  let list=[...map.values()];if(transform)list=transform(list).filter(Boolean);
-  list.sort((a,b)=>key(a).localeCompare(key(b)));
+/* Bir oyning arxivini qayta yozadi — HAMMASI BITTA TRANZAKSIYADA:
+   oy bo'laklari o'qiladi, yangi bo'laklar yoziladi, ortiqchasi o'chiriladi va (arxivlashda) jonli yozuvlar o'chiriladi.
+   Yarmida uzilsa hech narsa o'zgarmaydi: yozuv na yo'qoladi, na ikki joyda qoladi.
+   liveIds — `yozuvlar`dan arxivga ko'chiriladigan hujjat id'lari (tranzaksiya ichida qayta o'qiladi, shuning uchun
+   shu orada tahrirlangan yozuvning eng yangi holati ko'chadi). */
+function arcChunks(list){
   const chunks=[];let cur=[],size=0;
   for(const x of list){const sz=new TextEncoder().encode(JSON.stringify(x)).length+1;if(cur.length&&size+sz>CHUNK){chunks.push(cur);cur=[];size=0}cur.push(x);size+=sz}
-  if(cur.length)chunks.push(cur);
-  const ids=new Set();
-  for(let i=0;i<chunks.length;i++){const id=m+"_"+(i+1);ids.add(id);await db.collection("arxiv").doc(id).set({oy:m,qism:i+1,yozuvlar:chunks[i],yangilandi:new Date().toISOString()})}
-  for(const d of ex.docs)if(!ids.has(d.id))await db.collection("arxiv").doc(d.id).delete();
+  if(cur.length)chunks.push(cur);return chunks;
+}
+async function writeMonth(m,add,transform,liveIds){
+  const col=db.collection("arxiv"),live=db.collection("yozuvlar");
+  const known=(await col.where("oy","==",m).get()).docs.map(d=>d.id);
+  let moved=0;
+  await db.runTransaction(async t=>{
+    moved=0;
+    const ids=new Set(known);for(let i=1;i<=known.length+2;i++)ids.add(m+"_"+i);
+    const ex=(await Promise.all([...ids].map(id=>t.get(col.doc(id))))).filter(d=>d.exists);
+    const fresh=(await Promise.all((liveIds||[]).map(id=>t.get(live.doc(id))))).filter(d=>d.exists).map(d=>({id:d.id,...d.data()}));
+    ex.sort((x,y)=>((x.data()||{}).qism||0)-((y.data()||{}).qism||0));
+    const map=new Map();for(const d of ex){const v=d.data()||{};if(v.oy&&v.oy!==m)continue;for(const x of (Array.isArray(v.yozuvlar)?v.yozuvlar:[]))if(x&&x.id)map.set(x.id,x)}
+    for(const r of (add||[])){const c={...r};delete c._arxiv;map.set(c.id,c)}
+    const del=[];for(const r0 of fresh){const r={...(map.get(r0.id)||{}),...r0};if(String(r.sana||"0000-00").slice(0,7)!==m)continue;map.set(r.id,r);del.push(r.id)}
+    let list=[...map.values()];if(transform)list=transform(list).filter(Boolean);
+    list.sort((x,y)=>key(x).localeCompare(key(y)));
+    const chunks=arcChunks(list),keep=new Set(),now=new Date().toISOString();
+    for(let i=0;i<chunks.length;i++){const id=m+"_"+(i+1);keep.add(id);t.set(col.doc(id),{oy:m,qism:i+1,yozuvlar:chunks[i],yangilandi:now})}
+    for(const d of ex)if(!keep.has(d.id)&&(!(d.data()||{}).oy||(d.data()||{}).oy===m))t.delete(col.doc(d.id));
+    for(const id of del)t.delete(live.doc(id));
+    moved=del.length;
+  });
+  return moved;
+}
+/* Qaysi sanadan eski yozuvlar arxivga o'tadi (sana < chegara):
+   - ARC_DAYS kundan eskilari har doim;
+   - jonli yozuvlar ARC_AT dan oshsa, eng yangi ARC_KEEP tasi qoladi — lekin oxirgi ARC_MIN_DAYS kun hech qachon arxivlanmaydi.
+   Arxivdagi yozuvlar hisob-kitobga to'liq kiradi; bu faqat sahifa ochilishini yengil saqlaydi. */
+function arcCutoff(){
+  const base=addDays(today(),-ARC_DAYS);
+  if(liveRecs.length<ARC_AT||liveRecs.length<=ARC_KEEP)return base;
+  const s=liveRecs.map(r=>String(r.sana||"")).sort();
+  const k=s[s.length-ARC_KEEP],floor=addDays(today(),-ARC_MIN_DAYS);
+  const c=k<floor?k:floor;
+  return c>base?c:base;
 }
 async function archiveOld(){
   archiving=true;
   try{
     let L;try{L=await db.collection("sozlamalar").doc("arxiv-lock").acquire({holder:TAB_ID,ttlMs:240000})}catch(e){return}
     if(!L||!L.acquired)return;
-    const cutoff=addDays(today(),-ARC_DAYS);
-    for(let round=0;round<25;round++){
-      const snap=await db.collection("yozuvlar").where("sana","<",cutoff).limit(300).get();
+    const cutoff=arcCutoff();
+    // yaqinda kiritilgan yozuv (sanasi eski bo'lsa ham) hali ko'chmaydi: botlar uni jonli ro'yxatdan o'qib ulgursin
+    const freshFrom=new Date(Date.now()-ARC_FRESH_H*3600000).toISOString();
+    let last=null;
+    for(let round=0;round<40;round++){
+      let q=db.collection("yozuvlar").where("sana","<",cutoff).orderBy("sana").limit(ARC_ROUND);
+      if(last)q=q.startAfter(last);
+      const snap=await q.get();
       if(snap.empty)break;
-      const docs=snap.docs.map(d=>({id:d.id,...d.data()}));
-      const byM={};for(const r of docs){const mo=String(r.sana||"0000-00").slice(0,7);(byM[mo]=byM[mo]||[]).push(r)}
-      for(const mo in byM)await writeMonth(mo,byM[mo],null);
-      for(const r of docs)await db.collection("yozuvlar").doc(r.id).delete();
-      if(snap.size<300)break;
+      last=snap.docs[snap.docs.length-1];
+      const byM={};
+      for(const d of snap.docs){const r=d.data()||{};if(String(r.yaratildi||"")>freshFrom)continue;const mo=String(r.sana||"0000-00").slice(0,7);(byM[mo]=byM[mo]||[]).push(d.id)}
+      for(const mo in byM)await writeMonth(mo,[],null,byM[mo]);
+      if(snap.size<ARC_ROUND)break;
     }
   }finally{archiving=false}
 }
@@ -2316,12 +2383,12 @@ render();
   $("send").title="Javob shu yerda chiqadi";$("tg-send").title="Ajratib daftarga saqlaydi";
   for(const id of ["s-ai","r-ai","f-ai"]){const el=$(id);if(el)el.hidden=true}
   db.collection("arxiv").limit(1000).onSnapshot(snap=>{arcDocs=snap.docs.map(x=>({id:x.id,...x.data()}));arcRecs=[];for(const d of arcDocs)for(const y of (Array.isArray(d.yozuvlar)?d.yozuvlar:[]))if(y&&y.id)arcRecs.push({...y,_arxiv:d.id});arcLoaded=true;mergeRecords()},()=>{arcLoaded=true;mergeRecords()});
-  db.collection("yozuvlar").orderBy("sana","desc").limit(1000).onSnapshot(snap=>{liveRecs=snap.docs.map(x=>({id:x.id,...x.data()}));liveLoaded=true;mergeRecords()},()=>showErr("Daftar bilan aloqa uzildi. Sahifani qayta yuklang."));
+  db.collection("yozuvlar").onSnapshot(snap=>{liveRecs=snap.docs.map(x=>({id:x.id,...x.data()}));liveLoaded=true;mergeRecords()},()=>showErr("Daftar bilan aloqa uzildi. Sahifani qayta yuklang."));
   db.collection("xodimlar").limit(500).onSnapshot(snap=>{xodimlar=snap.docs.map(x=>({id:x.id,...x.data()})).filter(x=>x.login);xodimLoaded=true;applyAuth()},()=>{xodimLoaded=true;applyAuth()});
   db.collection("sorovlar").limit(200).onSnapshot(snap=>{sorovlar=snap.docs.map(x=>({id:x.id,...x.data()}));renderSorovlar()},()=>{});
   db.collection("sozlamalar").doc("asosiy").onSnapshot(snap=>{settings={kurs:null,low:5,...(snap.exists?snap.data():{})};render()},()=>{});
-  db.collection("mijozlar").limit(1000).onSnapshot(snap=>{const m={};for(const x of snap.docs){const v=x.data();if(v&&v.nomi)m[v.nomi]={...v,_id:x.id}}clients=m;render()},()=>{});
-  db.collection("mahsulotlar").limit(1000).onSnapshot(snap=>{const p={};for(const x of snap.docs){const v=x.data();if(v&&v.nomi)p[v.nomi]={...v,_id:x.id}}products=p;render()},()=>{});
+  db.collection("mijozlar").onSnapshot(snap=>{const m={};for(const x of snap.docs){const v=x.data();if(v&&v.nomi)m[v.nomi]={...v,_id:x.id}}clients=m;render()},()=>{});
+  db.collection("mahsulotlar").onSnapshot(snap=>{const p={};for(const x of snap.docs){const v=x.data();if(v&&v.nomi)p[v.nomi]={...v,_id:x.id}}products=p;render()},()=>{});
 })();
 </script>
 
