@@ -2179,9 +2179,8 @@ $("xd-add").onclick=async()=>{
 let liveRecs=[],arcRecs=[],arcDocs=[],liveLoaded=false,arcLoaded=false,archiving=false,lastArchive=0,lastHeal=0,dupIds=[],dupT=null;
 const dupSeen=new Map();
 const TAB_ID="t-"+Math.random().toString(36).slice(2,10);
-// ARC_KEEP: jonli ro'yxatda qoladigan eng yangi yozuvlar soni. Hozircha o'chiq (1e9) — botlar yangilangach 400 qilinadi;
-// shungacha faqat ARC_DAYS kundan eski yozuvlar arxivlanadi (avvalgidek).
-const ARC_AT=600,ARC_DAYS=30,ARC_KEEP=1e9,ARC_MIN_DAYS=7,ARC_FRESH_H=48,ARC_ROUND=200,CHUNK=110000;
+// Jonli yozuvlar ARC_AT dan oshsa, eng yangi ARC_KEEP tasi qoladi, qolgani arxivga o'tadi (sahifa yengil ochilishi uchun).
+const ARC_AT=600,ARC_DAYS=30,ARC_KEEP=400,ARC_MIN_DAYS=7,ARC_FRESH_H=48,ARC_ROUND=200,CHUNK=110000;
 let mergeT=null;
 function mergeRecords(){if(mergeT)return;mergeT=setTimeout(()=>{mergeT=null;mergeNow()},60)}
 function mergeNow(){
