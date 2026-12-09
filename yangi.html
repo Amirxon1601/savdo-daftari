@@ -888,11 +888,16 @@ main.wrap>#gsel{order:-2}
   /* amal tugmalari uchun bo'sh ustun yo'q: qator ustiga chiqadi, joy Izohga beriladi */
   .panel .scroll>table>thead th:last-child:empty{width:1px;padding:0}
   .panel .scroll>table>tbody>tr.rowx>td:has(>.acts){position:relative;width:1px;padding:0}
-  .panel .scroll>table>tbody>tr.rowx>td:has(>.acts)>.acts{position:absolute;right:4px;top:50%;transform:translateY(-50%);background:inherit;padding:6px 6px 6px 12px;white-space:nowrap;border-radius:8px}
+  .panel .scroll>table>tbody>tr.rowx>td:has(>.acts)>.acts{position:absolute;right:4px;top:0;bottom:0;display:flex;align-items:center;background:inherit;padding:0 6px 0 12px;white-space:nowrap}
+  .panel .scroll>table>tbody>tr.rowx>td:has(>.acts)>.acts .link{min-height:0}
   .panel .scroll>table>tbody>tr.rowx:focus-within>td{background:var(--surface2)}
   .panel .scroll>table>tbody>tr.rowx>td.confirming{width:auto;padding:8px 6px;white-space:nowrap}
-  .panel .scroll>table>tbody>tr.rowx>td.muted{width:32%}
-  .panel .scroll>table>tbody>tr.rowx.open>td.muted{padding-right:176px}
+  :is(#s-rows,#b-rows,#k-rows,#x-rows)>tr.rowx>td.muted{width:32%}
+  :is(#s-rows,#b-rows,#k-rows,#x-rows)>tr.rowx.open>td.muted{padding-right:176px}
+  /* Ombor va Mijozlar jadvali ekranga sig'adi (yon surishsiz) */
+  #p-ombor .scroll>table.o-compact{min-width:0!important}
+  table:has(>#m-rows) th{white-space:normal}
+  table:has(>#m-rows) td:first-child{min-width:150px}
 }
 @media (max-width:640px){
   /* yozish maydoni doim ko'z oldida */
