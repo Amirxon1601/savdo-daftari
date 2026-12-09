@@ -884,6 +884,7 @@ main.wrap>#tg,main.wrap>section.assistant{order:-3}
 main.wrap>#gsel{order:-2}
 .kpis .kpi.warn,.kpis .kpi.bad{background:none!important}
 #p-bugun .card>.row>button.link{color:var(--lapis);font-weight:600}
+#p-bugun .card>.row{flex-wrap:nowrap}#p-bugun .card>.row>button.link{flex:none;white-space:nowrap}
 @media (min-width:641px){
   /* amal tugmalari uchun bo'sh ustun yo'q: qator ustiga chiqadi, joy Izohga beriladi */
   .panel .scroll>table>thead th:last-child:empty{width:1px;padding:0}
@@ -896,6 +897,7 @@ main.wrap>#gsel{order:-2}
   :is(#s-rows,#b-rows,#k-rows,#x-rows)>tr.rowx.open>td.muted{padding-right:176px}
   /* Ombor va Mijozlar jadvali ekranga sig'adi (yon surishsiz) */
   #p-ombor .scroll>table.o-compact{min-width:0!important}
+  table:has(>#o-moves){min-width:0!important}
   table:has(>#m-rows) th{white-space:normal}
   table:has(>#m-rows) td:first-child{min-width:150px}
 }
@@ -993,13 +995,13 @@ main.wrap>#gsel{order:-2}
   <!-- BUGUN -->
   <section class="panel" data-d="bugun" id="p-bugun" role="tabpanel" hidden>
     <div class="kpis" id="b-kpi"></div>
-    <div class="card"><div class="row"><h3 style="flex:1 1 auto">Bugungi yozuvlar</h3><button class="link" data-go="savdo" type="button">Hammasini ko'rish</button></div><div class="scroll"><table>
+    <div class="card"><div class="row"><h3 style="flex:1 1 auto">Bugungi yozuvlar</h3><button class="link" data-go="savdo" type="button">Barchasi →</button></div><div class="scroll"><table>
       <thead><tr><th>Tur</th><th>Kim</th><th>Mahsulot</th><th class="num">Soni</th><th class="num">Narxi</th><th class="num">Summa</th><th>Izoh</th><th></th></tr></thead>
       <tbody id="b-rows"></tbody></table></div></div>
     <div class="bgrid">
-      <div class="card"><div class="row"><h3 style="flex:1 1 auto">Eng katta qarzlar</h3><button class="link" data-go="mijoz" type="button">Hammasini ko'rish</button></div><div class="blist" id="b-debt"></div></div>
-      <div class="card"><div class="row"><h3 style="flex:1 1 auto">Omborda diqqat</h3><button class="link" data-go="ombor" type="button">Hammasini ko'rish</button></div><div class="blist" id="b-stock"></div></div>
-      <div class="card"><div class="row"><h3 style="flex:1 1 auto">Eslatmalar</h3><button class="link" data-go="eslatma" type="button">Hammasini ko'rish</button></div><div class="blist" id="b-note"></div></div>
+      <div class="card"><div class="row"><h3 style="flex:1 1 auto">Eng katta qarzlar</h3><button class="link" data-go="mijoz" type="button">Barchasi →</button></div><div class="blist" id="b-debt"></div></div>
+      <div class="card"><div class="row"><h3 style="flex:1 1 auto">Omborda diqqat</h3><button class="link" data-go="ombor" type="button">Barchasi →</button></div><div class="blist" id="b-stock"></div></div>
+      <div class="card"><div class="row"><h3 style="flex:1 1 auto">Eslatmalar</h3><button class="link" data-go="eslatma" type="button">Barchasi →</button></div><div class="blist" id="b-note"></div></div>
     </div>
   </section>
 
