@@ -649,8 +649,11 @@ body:not([data-tab="savdo"]):not([data-tab="ombor"]) #alerts{display:none}
 .panel .scroll>table>tbody>tr.rowx{cursor:pointer}
 td.confirming .confirm{visibility:visible}
 @media (min-width:641px){
-  .panel .scroll>table>tbody>tr.rowx:not(.open)>td.muted{max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .panel .scroll>table>tbody>tr.rowx.open>td.muted{white-space:normal;max-width:440px}
+  .panel .scroll>table>tbody>tr.rowx>td.muted{width:22%;max-width:0}
+  .panel .scroll>table>tbody>tr.rowx:not(.open)>td.muted{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .panel .scroll>table>tbody>tr.rowx.open>td.muted{white-space:normal}
+  .panel .scroll>table>tbody>tr.rowx .acts .link{font-size:12.5px}
+  main.wrap{gap:12px}
   .panel .scroll>table>tbody>tr.rowx:not(.open):not(:hover):not(:focus-within) .acts{visibility:hidden}
   .panel .scroll>table>tbody>tr.rowx.open>td{background:var(--surface2)}
   /* Ombor: ixcham ko'rinishda ikkinchi darajali ustunlar yashirin */
@@ -659,6 +662,14 @@ td.confirming .confirm{visibility:visible}
   #p-ombor table.o-compact th:nth-child(10),#p-ombor table.o-compact td:nth-child(10),
   #p-ombor table.o-compact th:nth-child(11),#p-ombor table.o-compact td:nth-child(11){display:none}
 }
+@media (min-width:641px) and (max-width:1500px){
+  /* tor ekranda "Kim" ustuni sig'maydi — qator ochilganda izohdan ko'rinadi */
+  table:has(>#s-rows) th:nth-child(7),#s-rows>tr>td:nth-child(7){display:none}
+}
+.glance .chip{padding:8px 14px}
+.glance .chip .ico{width:32px;height:32px;border-radius:9px}
+.fbar{padding:8px 14px}
+.assistant:not(.tgbox) textarea:placeholder-shown{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ftoggle{display:none}
 .tn-missing{color:var(--warn);font-weight:600}
 
@@ -699,12 +710,29 @@ td.confirming .confirm{visibility:visible}
   .assistant:not(.tgbox) .ahead{display:none}
   .assistant:not(.tgbox) textarea{grid-area:1/1}
   .assistant:not(.tgbox) #stop{grid-area:1/2}
-  .assistant:not(.tgbox) #cj-hist{grid-area:1/3;padding:0 10px}
+  .assistant:not(.tgbox) #cj-hist{grid-area:1/3}
   .assistant:not(.tgbox) #send{grid-area:1/4;font-size:0;padding:0 13px}
   .assistant:not(.tgbox) #send .ic{width:20px;height:20px;margin:0}
   .assistant:not(.tgbox) .exs{flex-wrap:nowrap}
-  .phead{padding:8px 12px}
+  .phead{display:none}
   .kpis .kpi{padding:8px 13px}
+  .panel .card,.panel .card>.scroll{min-width:0}
+  main.wrap{gap:10px}
+  /* sarlavha: sana va uchta tugma (belgi ko'rinishida) bir qatorda */
+  .top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center}
+  .top .mbrand{grid-area:1/1}.top .me{grid-area:1/2}
+  .top .today{grid-area:2/1;min-width:0}
+  .top .today b{font-size:15.5px}.top .today span{display:none}
+  .top .actions{grid-area:2/2;display:flex;gap:6px;width:auto}
+  .top .actions button{font-size:0;gap:0;padding:0;width:40px;height:40px;min-height:40px;flex:none;justify-content:center}
+  .top .actions button .ic{width:19px;height:19px;margin:0}
+  .top .actions button .lbl,.top .actions button .lbl-s{display:none}
+  .assistant:not(.tgbox) #cj-hist{font-size:0;padding:0 12px;gap:0}
+  .assistant:not(.tgbox) #cj-hist .ic{width:20px;height:20px;margin:0}
+  .alert{flex-wrap:nowrap;padding:8px 10px;gap:8px;font-size:13px}
+  .alert>.ic{display:none}
+  .alert span{flex:1 1 auto}
+  .alert button{flex:none;padding:4px 10px;font-size:12.5px}
 }
 </style>
 
