@@ -834,6 +834,8 @@ body.ishchi #p-hisobot .subseg{display:none}
 @media (min-width:641px){
   #p-bugun table.ts th:first-child,#p-bugun table.ts #b-rows>tr>td:first-child:not(.empty){display:none}
   #p-bugun table th:nth-child(7){width:32%}
+  table:has(>#s-rows) th:nth-child(8){width:28%}
+  table:has(>#s-rows) th:nth-child(2){width:16%}
 }
 .bgrid{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
 /* yuklanish: ilova ochilguncha */
@@ -846,7 +848,7 @@ body.pending .boot{display:grid;min-height:100vh;place-items:center;align-conten
 @keyframes bootlate{to{opacity:1}}
 /* yuklanish: yozuvlar kelguncha "yozuv yo'q" deb ko'rsatmaymiz */
 body.dload #glance,body.dload .kpis{opacity:.45}
-body.dload td.empty,body.dload .blist>.muted{position:relative;color:transparent}
+body.dload td.empty,body.dload .blist>.muted{position:relative;color:transparent!important}
 body.dload td.empty::after,body.dload .blist>.muted::after{content:"Yuklanmoqda…";position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)}
 body.dload .blist>.muted::after{place-items:center start;padding-left:2px}
 /* internet uzilganda */
