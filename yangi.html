@@ -5,7 +5,7 @@
 <script src="firebase-config.js"></script>
 </head><body data-tab="bugun">
 <div class="boot" aria-live="polite"><div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12"/><rect x="6" y="6" width="12" height="12" transform="rotate(45 12 12)"/><circle cx="12" cy="12" r="2.3"/></g></svg></div><p>Savdo Daftari ochilmoqda…</p><small>Uzoq cho'zilsa, internetni tekshirib, sahifani yangilang.</small></div>
-<div class="netbar" id="netbar" role="status" hidden>Internet yo'q. Aloqa tiklanguncha yangi yozuv kiritmang.</div>
+<div class="netbar" id="netbar" role="status" hidden>Internet yo'q. Aloqa tiklanguncha yuborish o'chirilgan.</div>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=Unbounded:wght@500;700&display=swap">
 <style>
@@ -852,6 +852,8 @@ body.dload .blist>.muted::after{place-items:center start;padding-left:2px}
 /* internet uzilganda */
 .netbar{position:fixed;top:0;left:0;right:0;z-index:60;background:#a82828;color:#fff;text-align:center;padding:7px 12px;font-size:13px;font-weight:600}
 .netbar[hidden]{display:none}
+body.offline .app{margin-top:34px}
+body.offline #send{opacity:.5}
 @media (max-width:640px){
   /* tartib: sarlavha, yozish maydoni, guruh, pul, ogohlantirish, ro'yxat */
   header.top .actions{display:none}
@@ -903,7 +905,10 @@ main.wrap>#gsel{order:-2}
 }
 @media (max-width:640px){
   /* yozish maydoni doim ko'z oldida */
-  main.wrap>section.assistant:not(.tgbox){position:sticky;top:6px;z-index:15;max-height:calc(100vh - 96px);overflow-y:auto;box-shadow:0 0 0 6px var(--bg),0 10px 14px -6px rgba(20,36,58,.28)}
+  main.wrap>section.assistant:not(.tgbox){position:sticky;top:6px;z-index:15;max-height:calc(100vh - 96px);max-height:calc(100dvh - 96px);overflow-y:auto;background-image:none;box-shadow:0 0 0 6px var(--bg),0 10px 14px -6px rgba(20,36,58,.28)}
+  body.offline main.wrap>section.assistant:not(.tgbox){top:40px}
+  /* "Yana" menyusi ochiqligida orqa fon xiralashadi */
+  .msheet:not([hidden]){box-shadow:0 0 0 100vmax rgba(8,16,32,.5)}
   .fab{display:none!important}
   /* kirituvchi ismi faqat qator ochilganda */
   #s-rows>tr.rowm:not(.open)>td:nth-child(7){display:none}
@@ -1479,7 +1484,8 @@ document.addEventListener("click",e=>{const tr=e.target.closest&&e.target.closes
 const DF_OK=(()=>{try{return matchMedia("(pointer:fine)").matches&&/Chrome|Chromium|Edg/.test(navigator.userAgent)}catch(e){return false}})();
 function syncDates(){if(!DF_OK)return;for(const i of document.querySelectorAll('input[type="date"]')){i.classList.add("df");const v=i.value?fmtDate(i.value):"";if(i.dataset.v!==v)i.dataset.v=v}}
 document.addEventListener("input",e=>{if(e.target&&e.target.type==="date")syncDates()});document.addEventListener("change",e=>{if(e.target&&e.target.type==="date")syncDates()});document.addEventListener("focusout",()=>setTimeout(syncDates,0));
-function netSync(){const n=$("netbar");if(n)n.hidden=navigator.onLine!==false}
+function netSync(){const off=navigator.onLine===false;const n=$("netbar");if(n)n.hidden=!off;document.body.classList.toggle("offline",off)}
+document.addEventListener("click",e=>{if(navigator.onLine===false&&e.target&&e.target.closest&&e.target.closest("#send,#tg-send")){e.stopPropagation();e.preventDefault();showErr("Internet yo'q, yuborilmadi. Yozganingiz maydonda turibdi — aloqa tiklangach qayta yuboring.")}},true);
 window.addEventListener("online",netSync);window.addEventListener("offline",netSync);netSync();
 if(window.matchMedia("(max-width:640px)").matches)$("msg").placeholder="Umar 5 ta Eshel, 21$";
 (function navSetup(){
