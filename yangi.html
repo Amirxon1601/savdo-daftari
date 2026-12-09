@@ -817,7 +817,15 @@ body.locked .fab,body.pending .fab{display:none}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pm:100%}}
 :root[data-theme="dark"]{--pm:100%}
 .p-savdo{color:color-mix(in srgb,var(--savdo) var(--pm),#000)}.p-tolov{color:color-mix(in srgb,var(--kassa) var(--pm),#000)}.p-chiqim{color:color-mix(in srgb,var(--rasxod) var(--pm),#000)}.p-eslatma{color:color-mix(in srgb,var(--eslatma) var(--pm),#000)}.p-prixod{color:color-mix(in srgb,var(--prixod) var(--pm),#000)}.p-sanoq{color:color-mix(in srgb,var(--ombor) var(--pm),#000)}.p-vozvrat{color:color-mix(in srgb,var(--mijoz) var(--pm),#000)}.p-brak{color:color-mix(in srgb,var(--danger) var(--pm),#000)}.p-naqd{color:color-mix(in srgb,var(--naqd) var(--pm),#000)}.p-karta{color:color-mix(in srgb,var(--karta) var(--pm),#000)}.p-tovar{color:color-mix(in srgb,var(--prixod) var(--pm),#000)}.p-otkazma{color:color-mix(in srgb,var(--lapis) var(--pm),#000)}.p-kochirish{color:color-mix(in srgb,var(--lapis) var(--pm),#000)}
-.kpi.good b{color:color-mix(in srgb,var(--kassa) var(--pm),#000)}
+.chip.naqd b,.kpi.naqd b,.kpi.good b{color:color-mix(in srgb,var(--naqd) var(--pm),#000)}
+.chip.foyda b{color:color-mix(in srgb,var(--foyda) var(--pm),#000)}
+.alert.bad{color:color-mix(in srgb,var(--danger) var(--pm),#000)}
+.alert.warn{color:color-mix(in srgb,var(--warn) 86%,#000)}
+:root[data-theme="dark"] .alert.warn{color:var(--warn)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .alert.warn{color:var(--warn)}}
+button.primary,button.go{background:color-mix(in srgb,var(--turq) var(--pm),#000);border-color:color-mix(in srgb,var(--turq) var(--pm),#000)}
+.assistant:not(.tgbox) #send{color:#fff}
+body.ishchi #p-hisobot .subseg{display:none}
 /* yon menyu: bitta bandli guruh sarlavhalari kerak emas */
 .tabs .navg{display:none}
 /* Sof foyda: raqam + izoh */
@@ -871,8 +879,6 @@ body.dload .blist>.muted::after{place-items:center start;padding-left:2px}
   #b-rows>tr.t-savdo>td[data-r="meta"]{display:none}
   #p-bugun>.card{padding-top:8px}
   .brow{min-height:44px;align-items:center}
-  .msheet button.mx{grid-column:1/-1}
-  .msheet button.mx:first-of-type{border-top:1px solid rgba(255,255,255,.12);border-radius:0 0 10px 10px;margin-top:4px;padding-top:12px}
 }
 </style>
 
@@ -1393,7 +1399,7 @@ function moreClose(){const sh=$("more-sheet"),mb=$("t-more");if(sh)sh.hidden=tru
 function moreBuild(){const sh=$("more-sheet");if(!sh)return;sh.replaceChildren();
   for(const b of document.querySelectorAll(".tabs button.sec")){const c=el("button",b.classList.contains("rahbar-only")?"rahbar-only":null);c.type="button";c.dataset.go=b.dataset.d;c.append(b.querySelector("svg").cloneNode(true),b.querySelector(".lb").textContent);
     c.onclick=()=>goTab(c.dataset.go);sh.append(c)}
-  for(const [id,ico,nm,rb] of [["tg-open","tg","Telegram'dan kiritish",0],["rep-open","report","Kunlik hisobot",0],["xls-btn","xls","Excel'ga yuklab olish",1]]){const c=el("button",rb?"rahbar-only mx":"mx");c.type="button";c.append(ic(ico),nm);
+  for(const [id,ico,nm,rb] of [["tg-open","tg","Telegram'dan",0],["rep-open","report","Kunlik hisobot",0],["xls-btn","xls","Excel",1]]){const c=el("button",rb?"rahbar-only mx":"mx");c.type="button";c.append(ic(ico),nm);
       c.onclick=()=>{if(id==="xls-btn"){exportXlsx(c);return}moreClose();$(id).click();if(id==="tg-open")window.scrollTo({top:0,behavior:"smooth"})};sh.append(c)}
     const th=el("button");th.type="button";th.id="theme-btn2";th.onclick=()=>{toggleTheme();moreClose()};sh.append(th);themeLabel()}
 /* tungi / kunduzgi rejim */
@@ -1439,7 +1445,7 @@ function syncDates(){if(!DF_OK)return;for(const i of document.querySelectorAll('
 document.addEventListener("input",e=>{if(e.target&&e.target.type==="date")syncDates()});document.addEventListener("change",e=>{if(e.target&&e.target.type==="date")syncDates()});document.addEventListener("focusout",()=>setTimeout(syncDates,0));
 function netSync(){const n=$("netbar");if(n)n.hidden=navigator.onLine!==false}
 window.addEventListener("online",netSync);window.addEventListener("offline",netSync);netSync();
-if(window.matchMedia("(max-width:640px)").matches)$("msg").placeholder="Yozing: Umar 5 ta Eshel 21$ dan";
+if(window.matchMedia("(max-width:640px)").matches)$("msg").placeholder="Umar 5 ta Eshel, 21$";
 (function navSetup(){
   const nav=document.querySelector("nav.tabs");const b=document.createElement("button");b.setAttribute("role","tab");b.dataset.d="bugun";b.id="t-bugun";
   const n=el("span","n");n.id="n-bugun";b.append(ic("cal"),el("span","lb","Bugun"),n);nav.insertBefore(b,$("t-savdo"));
