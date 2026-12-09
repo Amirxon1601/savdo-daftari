@@ -833,8 +833,6 @@ body.ishchi #p-hisobot .subseg{display:none}
 /* Bugun: hamma yozuv savdo bo'lsa "Tur" ustuni kerak emas */
 @media (min-width:641px){
   #p-bugun table.ts th:first-child,#p-bugun table.ts #b-rows>tr>td:first-child:not(.empty){display:none}
-  #p-bugun table th:nth-child(7){width:32%}
-  table:has(>#s-rows) th:nth-child(8){width:25%}
   table:has(>#s-rows) th:nth-child(2){width:14%}
 }
 .bgrid{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
@@ -857,9 +855,6 @@ body.dload .blist>.muted::after{place-items:center start;padding-left:2px}
 @media (max-width:640px){
   /* tartib: sarlavha, yozish maydoni, guruh, pul, ogohlantirish, ro'yxat */
   header.top .actions{display:none}
-  main.wrap>header.top{order:-4}
-  main.wrap>#tg,main.wrap>section.assistant{order:-3}
-  main.wrap>#gsel{order:-2}
   #gsel button{min-height:40px;height:40px;padding:4px 14px}
   /* pul kartalari: 2x2, hammasi bir qarashda */
   #glance{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;overflow:visible;margin:0;padding:0}
@@ -881,6 +876,38 @@ body.dload .blist>.muted::after{place-items:center start;padding-left:2px}
   #b-rows>tr.t-savdo>td[data-r="meta"]{display:none}
   #p-bugun>.card{padding-top:8px}
   .brow{min-height:44px;align-items:center}
+}
+/* ---------- 4-bosqich (qayta bahodan keyin) ---------- */
+/* Yordamchi har bo'limda bir joyda: sarlavha ostida */
+main.wrap>header.top{order:-4}
+main.wrap>#tg,main.wrap>section.assistant{order:-3}
+main.wrap>#gsel{order:-2}
+.kpis .kpi.warn,.kpis .kpi.bad{background:none!important}
+#p-bugun .card>.row>button.link{color:var(--lapis);font-weight:600}
+@media (min-width:641px){
+  /* amal tugmalari uchun bo'sh ustun yo'q: qator ustiga chiqadi, joy Izohga beriladi */
+  .panel .scroll>table>thead th:last-child:empty{width:1px;padding:0}
+  .panel .scroll>table>tbody>tr.rowx>td:has(>.acts){position:relative;width:1px;padding:0}
+  .panel .scroll>table>tbody>tr.rowx>td:has(>.acts)>.acts{position:absolute;right:4px;top:50%;transform:translateY(-50%);background:inherit;padding:6px 6px 6px 12px;white-space:nowrap;border-radius:8px}
+  .panel .scroll>table>tbody>tr.rowx:focus-within>td{background:var(--surface2)}
+  .panel .scroll>table>tbody>tr.rowx>td.confirming{width:auto;padding:8px 6px;white-space:nowrap}
+  .panel .scroll>table>tbody>tr.rowx>td.muted{width:32%}
+  .panel .scroll>table>tbody>tr.rowx.open>td.muted{padding-right:176px}
+}
+@media (max-width:640px){
+  /* yozish maydoni doim ko'z oldida */
+  main.wrap>section.assistant:not(.tgbox){position:sticky;top:6px;z-index:15;max-height:calc(100vh - 96px);overflow-y:auto;box-shadow:0 0 0 6px var(--bg),0 10px 14px -6px rgba(20,36,58,.28)}
+  .fab{display:none!important}
+  /* kirituvchi ismi faqat qator ochilganda */
+  #s-rows>tr.rowm:not(.open)>td:nth-child(7){display:none}
+  /* 4-5 ta ko'rsatkich: yashirin surish o'rniga ikki qator */
+  .kpis:has(>.kpi:nth-child(4):last-child),.kpis:has(>.kpi:nth-child(5):last-child){flex-wrap:wrap;overflow:hidden}
+  .kpis:has(>.kpi:nth-child(4):last-child)>.kpi{flex:1 1 40%;min-width:0}
+  .kpis:has(>.kpi:nth-child(4):last-child)>.kpi:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .kpis:has(>.kpi:nth-child(5):last-child)>.kpi{flex:1 1 30%;min-width:0}
+  .kpis:has(>.kpi:nth-child(5):last-child)>.kpi:nth-child(-n+3){border-bottom:1px solid var(--line)}
+  #b-kpi{overflow:hidden}
+  #b-kpi>.kpi{border-bottom:0!important}
 }
 </style>
 
@@ -961,13 +988,13 @@ body.dload .blist>.muted::after{place-items:center start;padding-left:2px}
   <!-- BUGUN -->
   <section class="panel" data-d="bugun" id="p-bugun" role="tabpanel" hidden>
     <div class="kpis" id="b-kpi"></div>
-    <div class="card"><div class="row"><h3 style="flex:1 1 auto">Bugungi yozuvlar</h3><button class="link" data-go="savdo" type="button">Hammasi</button></div><div class="scroll"><table>
+    <div class="card"><div class="row"><h3 style="flex:1 1 auto">Bugungi yozuvlar</h3><button class="link" data-go="savdo" type="button">Hammasini ko'rish</button></div><div class="scroll"><table>
       <thead><tr><th>Tur</th><th>Kim</th><th>Mahsulot</th><th class="num">Soni</th><th class="num">Narxi</th><th class="num">Summa</th><th>Izoh</th><th></th></tr></thead>
       <tbody id="b-rows"></tbody></table></div></div>
     <div class="bgrid">
-      <div class="card"><div class="row"><h3 style="flex:1 1 auto">Eng katta qarzlar</h3><button class="link" data-go="mijoz" type="button">Hammasi</button></div><div class="blist" id="b-debt"></div></div>
-      <div class="card"><div class="row"><h3 style="flex:1 1 auto">Omborda diqqat</h3><button class="link" data-go="ombor" type="button">Hammasi</button></div><div class="blist" id="b-stock"></div></div>
-      <div class="card"><div class="row"><h3 style="flex:1 1 auto">Eslatmalar</h3><button class="link" data-go="eslatma" type="button">Hammasi</button></div><div class="blist" id="b-note"></div></div>
+      <div class="card"><div class="row"><h3 style="flex:1 1 auto">Eng katta qarzlar</h3><button class="link" data-go="mijoz" type="button">Hammasini ko'rish</button></div><div class="blist" id="b-debt"></div></div>
+      <div class="card"><div class="row"><h3 style="flex:1 1 auto">Omborda diqqat</h3><button class="link" data-go="ombor" type="button">Hammasini ko'rish</button></div><div class="blist" id="b-stock"></div></div>
+      <div class="card"><div class="row"><h3 style="flex:1 1 auto">Eslatmalar</h3><button class="link" data-go="eslatma" type="button">Hammasini ko'rish</button></div><div class="blist" id="b-note"></div></div>
     </div>
   </section>
 
