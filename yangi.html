@@ -722,7 +722,7 @@ td.confirming .confirm{visibility:visible}
   .top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center}
   .top .mbrand{grid-area:1/1}.top .me{grid-area:1/2}
   .top .today{grid-area:2/1;min-width:0}
-  .top .today b{font-size:15.5px}.top .today span{display:none}
+  .top .today b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.top .today span{display:none}
   .top .actions{grid-area:2/2;display:flex;gap:6px;width:auto}
   .top .actions button{font-size:0;gap:0;padding:0;width:40px;height:40px;min-height:40px;flex:none;justify-content:center}
   .top .actions button .ic{width:19px;height:19px;margin:0}
@@ -731,7 +731,7 @@ td.confirming .confirm{visibility:visible}
   .assistant:not(.tgbox) #cj-hist .ic{width:20px;height:20px;margin:0}
   .alert{flex-wrap:nowrap;padding:8px 10px;gap:8px;font-size:13px}
   .alert>.ic{display:none}
-  .alert span{flex:1 1 auto}
+  .alert span{flex:1 1 auto;font-size:12.5px;line-height:1.35}
   .alert button{flex:none;padding:4px 10px;font-size:12.5px}
 }
 </style>
