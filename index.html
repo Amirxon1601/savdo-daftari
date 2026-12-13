@@ -2707,9 +2707,9 @@ async function healDups(){
 function maybeArchive(){
   if(!db||!liveLoaded||!arcLoaded||archiving||isIshchi())return;
   if(xodimlar.length&&!me)return;
-  if(ripeDups().length&&Date.now()-lastHeal>120000){lastHeal=Date.now();healDups().catch(()=>{});return}
+  if(ripeDups().length&&Date.now()-lastHeal>120000){lastHeal=Date.now();healDups().catch(e=>console.error("dublikat tozalash",e));return}
   if(liveRecs.length<ARC_AT||Date.now()-lastArchive<600000)return;
-  lastArchive=Date.now();archiveOld().catch(()=>{});
+  lastArchive=Date.now();archiveOld().catch(e=>{console.error("arxivlash",e);showErr("Arxivlashda xato: "+(e&&e.message||e))});
 }
 /* Bir oyning arxivini qayta yozadi — HAMMASI BITTA TRANZAKSIYADA:
    oy bo'laklari o'qiladi, yangi bo'laklar yoziladi, ortiqchasi o'chiriladi va (arxivlashda) jonli yozuvlar o'chiriladi.
@@ -2881,13 +2881,13 @@ render();
     if(e&&e.code==="permission-denied"&&authUser){authNote="Sizning kirishingiz to'xtatilgan yoki bu hisob daftarga ulanmagan. Rahbaringizga ayting.";auth.signOut();return}
     if(authUser)showErr("Daftar bilan aloqa uzildi. Sahifani qayta yuklang.")}
   function startData(){stopData();document.body.classList.add("dload");
-    unsubs.push(db.collection("arxiv").limit(1000).onSnapshot(snap=>{arcDocs=snap.docs.map(x=>({id:x.id,...x.data()}));arcRecs=[];for(const d of arcDocs)for(const y of (Array.isArray(d.yozuvlar)?d.yozuvlar:[]))if(y&&y.id)arcRecs.push({...y,_arxiv:d.id});arcLoaded=true;mergeRecords()},()=>{arcLoaded=true;mergeRecords()}));
+    unsubs.push(db.collection("arxiv").limit(1000).onSnapshot(snap=>{arcDocs=snap.docs.map(x=>({id:x.id,...x.data()}));arcRecs=[];for(const d of arcDocs)for(const y of (Array.isArray(d.yozuvlar)?d.yozuvlar:[]))if(y&&y.id)arcRecs.push({...y,_arxiv:d.id});arcLoaded=true;mergeRecords()},e=>{console.error("arxiv",e);dataErr(e)}));
     unsubs.push(db.collection("yozuvlar").onSnapshot(snap=>{liveRecs=snap.docs.map(x=>({id:x.id,...x.data()}));liveLoaded=true;mergeRecords()},e=>dataErr(e)));
     unsubs.push(db.collection("xodimlar").limit(500).onSnapshot(snap=>{xodimlar=snap.docs.map(x=>({id:x.id,...x.data()})).filter(x=>x.login);xodimLoaded=true;applyAuth()},e=>dataErr(e)));
     unsubs.push(db.collection("sorovlar").limit(200).onSnapshot(snap=>{sorovlar=snap.docs.map(x=>({id:x.id,...x.data()}));renderSorovlar()},()=>{}));
     unsubs.push(db.collection("sozlamalar").doc("asosiy").onSnapshot(snap=>{settings={kurs:null,low:5,...(snap.exists?snap.data():{})};render()},()=>{}));
     unsubs.push(db.collection("mijozlar").onSnapshot(snap=>{const m={};for(const x of snap.docs){const v=x.data();if(v&&v.nomi)m[v.nomi]={...v,_id:x.id}}clients=m;render()},()=>{}));
-    unsubs.push(db.collection("mahsulotlar").onSnapshot(snap=>{const p={};for(const x of snap.docs){const v=x.data();if(v&&v.nomi)p[v.nomi]={...v,_id:x.id}}products=p;render()},()=>{}));
+    unsubs.push(db.collection("mahsulotlar").onSnapshot(snap=>{const p={};for(const x of snap.docs){const v=x.data();if(v&&v.nomi)p[v.nomi]={...v,_id:x.id}}products=p;render()},e=>{console.error("mahsulotlar",e);dataErr(e)}));
   }
   auth=firebase.auth();
   auth.onAuthStateChanged(u=>{authUser=u;authReady=true;if(u)startData();else stopData();applyAuth()},()=>{authReady=true;applyAuth()});
